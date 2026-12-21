@@ -1,0 +1,126 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Original brand palette: black, gold and warm grays. The light theme derives from it. */
+:root {
+  --bg: #000000;
+  --surface: #0d0d0d;
+  --panel: #1a1a1a;
+  --border: #242424;
+  --input-border: #656260;
+  --text: #f2f0ec;
+  --text-muted: #9c9993;
+  --title: #f2f0ec;
+  --accent: #d4a345;
+  --focus: #d4a345;
+  --button: #c9a15c;
+  --button-text: #000000;
+  --income: #7bc9a0;
+  --expense: #dd8983;
+  --segment-bg: #1a1a1a;
+  --hold-fill: #4a1f1c;
+  --progress-bar: #4a3b1c;
+  --cta-band: #1a1a1a;
+  --chart-1: #c9a15c;
+  --chart-2: #f5e4c4;
+  --chart-3: #9c9993;
+  --chart-4: #8f7238;
+  --chart-5: #656260;
+  --chart-6: #4a3b1c;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: #f7f5f1;
+  --surface: #ffffff;
+  --panel: #0d0d0d;
+  --border: #dedcd7;
+  --input-border: #85817b;
+  --text: #0a0a0a;
+  --text-muted: #5c5956;
+  --title: #0a0a0a;
+  --accent: #6b5629;
+  --focus: #8f7238;
+  --button: #c9a15c;
+  --button-text: #000000;
+  --income: #2c7350;
+  --expense: #a83f39;
+  --segment-bg: #eceae5;
+  --hold-fill: #f3d3d0;
+  --progress-bar: #6b5629;
+  --cta-band: #f5e4c4;
+  --chart-1: #6b5629;
+  --chart-2: #c9a15c;
+  --chart-3: #656260;
+  --chart-4: #edd09c;
+  --chart-5: #9c9993;
+  --chart-6: #c9c7c2;
+  color-scheme: light;
+}
+
+@layer base {
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.8;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-line bg-surface;
+  }
+
+  .btn {
+    @apply inline-flex min-h-[48px] items-center justify-center rounded-lg px-6 font-semibold transition-transform duration-200 active:scale-[0.98];
+  }
+
+  .btn-primary {
+    @apply btn bg-button text-button-text;
+  }
+
+  .input {
+    @apply h-12 w-full rounded-lg border border-field bg-surface px-4 text-ink;
+  }
+
+  .label {
+    @apply block text-sm font-semibold text-ink;
+  }
+
+  .link-button {
+    @apply min-h-[44px] font-semibold text-accent;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-xl border border-line bg-surface;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.faq-answer {
+  animation: faq-open 0.35s ease-out;
+}
+
+@keyframes faq-open {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
