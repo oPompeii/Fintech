@@ -1,9 +1,15 @@
 import { create } from 'zustand';
-import type { Transaction, CreateTransactionDTO } from '../types';
+import type {
+  CreateInstallmentDTO,
+  CreateTransactionDTO,
+  Installment,
+  Transaction,
+} from '../types';
 import { api } from '../services/api';
 
 interface TransactionStoreState {
   transactions: Transaction[];
+  installments: Installment[];
   isLoading: boolean;
   error: string | null;
 }
@@ -12,14 +18,18 @@ interface TransactionStoreActions {
   fetchTransactions: (filters?: Record<string, unknown>) => Promise<void>;
   createTransaction: (data: CreateTransactionDTO) => Promise<Transaction>;
   deleteTransaction: (id: number) => Promise<void>;
+  fetchInstallments: () => Promise<void>;
+  createInstallment: (data: CreateInstallmentDTO) => Promise<void>;
+  deleteInstallment: (id: number) => Promise<void>;
   setError: (error: string | null) => void;
   reset: () => void;
 }
 
 type TransactionStore = TransactionStoreState & TransactionStoreActions;
 
-export const useTransactionStore = create<TransactionStore>((set) => ({
+export const useTransactionStore = create<TransactionStore>((set, get) => ({
   transactions: [],
+  installments: [],
   isLoading: false,
   error: null,
 
@@ -66,7 +76,28 @@ export const useTransactionStore = create<TransactionStore>((set) => ({
     }
   },
 
+  fetchInstallments: async () => {
+    set({ installments: await api.get<Installment[]>('/installments') });
+  },
+
+  // Installments already due are also transactions, so both lists are read again
+  createInstallment: async (data) => {
+    await api.post('/installments', data);
+    await Promise.all([get().fetchInstallments(), get().fetchTransactions()]).catch(
+      // The purchase was saved: failing here would invite the user to save it twice
+      () => set({ error: 'A compra foi salva, mas a lista não atualizou. Recarregue a página.' })
+    );
+  },
+
+  deleteInstallment: async (id) => {
+    await api.delete(`/installments/${id}`);
+    set((state) => ({
+      installments: state.installments.filter((item) => item.id !== id),
+      transactions: state.transactions.filter((t) => t.installmentId !== id),
+    }));
+  },
+
   setError: (error: string | null) => set({ error }),
 
-  reset: () => set({ transactions: [], error: null, isLoading: false }),
+  reset: () => set({ transactions: [], installments: [], error: null, isLoading: false }),
 }));

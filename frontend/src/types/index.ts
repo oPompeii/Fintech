@@ -23,6 +23,8 @@ export interface Transaction {
   date: string;
   userId: number;
   createdAt: string;
+  /** Purchase this expense is an installment of */
+  installmentId: number | null;
 }
 
 export interface CreateTransactionDTO {
@@ -31,6 +33,41 @@ export interface CreateTransactionDTO {
   type: 'expense' | 'income';
   date: string;
   category: string;
+}
+
+// Card and installment purchases
+export interface CardDays {
+  closingDay: number;
+  dueDay: number;
+}
+
+/** Dates are calendar days, such as 2027-01-10, calculated by the API */
+export interface Card extends CardDays {
+  nextDueDate: string;
+  daysToDue: number;
+  bestPurchaseDate: string;
+  daysToBestPurchase: number;
+  bestPurchaseDueDate: string;
+  closesToday: boolean;
+}
+
+export interface Installment {
+  id: number;
+  description: string;
+  category: string;
+  totalAmount: number;
+  count: number;
+  remainingCount: number;
+  remainingAmount: number;
+  next: { number: number; amount: number; dueDate: string } | null;
+}
+
+export interface CreateInstallmentDTO {
+  description: string;
+  category: string;
+  totalAmount: number;
+  count: number;
+  purchaseDate: string;
 }
 
 // Dashboard

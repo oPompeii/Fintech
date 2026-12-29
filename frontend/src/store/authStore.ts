@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { AuthState, User } from '../types';
 import { api } from '../services/api';
+import { useCardStore } from './cardStore';
 import { useInsightsStore } from './insightsStore';
 import { useTransactionStore } from './transactionStore';
 
@@ -25,6 +26,14 @@ function getErrorMessage(error: unknown, fallback: string): string {
   return fallback;
 }
 
+/** Set when the mascot has opened its balloon by itself in this session */
+export const BALLOON_KEY = 'mf-balloon';
+
+function startSession(token: string) {
+  sessionStorage.setItem('token', token);
+  sessionStorage.removeItem(BALLOON_KEY);
+}
+
 const initialToken = sessionStorage.getItem('token');
 
 export const useAuthStore = create<AuthStore>((set) => ({
@@ -40,7 +49,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
         email,
         password,
       });
-      sessionStorage.setItem('token', response.token);
+      startSession(response.token);
       set({ user: response.user, token: response.token, isLoading: false });
     } catch (error) {
       const errorMessage = getErrorMessage(error, 'Erro ao fazer login');
@@ -57,7 +66,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
         password,
         acceptedTerms,
       });
-      sessionStorage.setItem('token', response.token);
+      startSession(response.token);
       set({ user: response.user, token: response.token, isLoading: false });
     } catch (error) {
       const errorMessage = getErrorMessage(error, 'Erro ao registrar');
@@ -78,6 +87,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
     // The next user on this tab must not see data from this one
     useTransactionStore.getState().reset();
     useInsightsStore.getState().reset();
+    useCardStore.getState().reset();
     set({ user: null, token: null, error: null });
   },
 

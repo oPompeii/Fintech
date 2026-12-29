@@ -40,7 +40,7 @@ export default function StorageNotice() {
       className={`card fixed inset-x-4 z-40 flex items-center gap-4 p-4 shadow-lg sm:max-w-md print:hidden ${position}`}
     >
       <p className="text-sm leading-relaxed">
-        Não usamos cookies. Guardamos no navegador só seu login, o tema e este aviso.{' '}
+        Não usamos cookies. Guardamos no navegador só seu login e suas preferências.{' '}
         <Link to="/privacidade" className="font-semibold text-accent underline underline-offset-4">
           Saiba mais
         </Link>

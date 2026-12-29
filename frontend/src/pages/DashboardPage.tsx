@@ -5,12 +5,29 @@ import AppLayout from '../components/AppLayout';
 import CategoryDonut from '../components/CategoryDonut';
 import FlowChart from '../components/FlowChart';
 import MetricCard from '../components/MetricCard';
+import SegmentedControl from '../components/SegmentedControl';
 import TransactionRow from '../components/TransactionRow';
 import { api } from '../services/api';
 import { useTransactionStore } from '../store/transactionStore';
 import type { DashboardSummary, TransactionByCategory } from '../types';
-import { formatCurrency, formatPercent } from '../utils/format';
-import { getMonthlyFlow } from '../utils/monthlyFlow';
+import { FLOW_RANGE, getFlow, getSavingsRate, type FlowPeriod } from '../utils/flow';
+import { formatCurrency, formatMonthYear, formatPercent, todayISO } from '../utils/format';
+
+const PERIOD_KEY = 'mf-chart-period';
+const PERIODS: { value: FlowPeriod; label: string }[] = [
+  { value: 'day', label: 'Diário' },
+  { value: 'week', label: 'Semanal' },
+  { value: 'month', label: 'Mensal' },
+];
+
+function getSavedPeriod(): FlowPeriod {
+  try {
+    const saved = localStorage.getItem(PERIOD_KEY);
+    return PERIODS.find(({ value }) => value === saved)?.value ?? 'month';
+  } catch {
+    return 'month';
+  }
+}
 
 export default function DashboardPage() {
   const { transactions, fetchTransactions } = useTransactionStore();
@@ -18,6 +35,7 @@ export default function DashboardPage() {
   const [categories, setCategories] = useState<TransactionByCategory[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [showBalance, setShowBalance] = useState(true);
+  const [period, setPeriod] = useState(getSavedPeriod);
 
   useEffect(() => {
     const loadData = async () => {
@@ -36,12 +54,19 @@ export default function DashboardPage() {
     loadData();
   }, [fetchTransactions]);
 
-  const monthlyFlow = useMemo(() => getMonthlyFlow(transactions), [transactions]);
+  const today = todayISO();
+  const flow = useMemo(() => getFlow(transactions, period, today), [transactions, period, today]);
+  const savingsRate = getSavingsRate(transactions, today.slice(0, 7));
+  const [year, month] = today.split('-').map(Number);
 
-  const savingsRate =
-    summary && summary.totalIncome > 0
-      ? Math.max(0, ((summary.totalIncome - summary.totalExpense) / summary.totalIncome) * 100)
-      : 0;
+  const changePeriod = (value: FlowPeriod) => {
+    setPeriod(value);
+    try {
+      localStorage.setItem(PERIOD_KEY, value);
+    } catch {
+      /* storage blocked: the choice lasts until the page closes */
+    }
+  };
 
   return (
     <AppLayout title="Dashboard">
@@ -105,12 +130,25 @@ export default function DashboardPage() {
           ) : (
             <>
               <section className="card p-4 sm:p-6">
-                <h2 className="text-lg font-bold text-title">Fluxo financeiro</h2>
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <h2 className="text-lg font-bold text-title">Fluxo financeiro</h2>
+                    <p className="text-[13px] text-muted">{FLOW_RANGE[period]}</p>
+                  </div>
+                  <div className="w-full sm:w-80">
+                    <SegmentedControl
+                      label="Período do gráfico"
+                      value={period}
+                      options={PERIODS}
+                      onChange={changePeriod}
+                    />
+                  </div>
+                </div>
                 <p className="mb-4 mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm">
                   <span className="text-accent">Receitas (linha cheia)</span>
                   <span className="text-expense">Despesas (tracejada)</span>
                 </p>
-                <FlowChart data={monthlyFlow} />
+                <FlowChart data={flow} />
               </section>
 
               <div className="grid gap-6 xl:grid-cols-[5fr_3fr]">
@@ -120,8 +158,9 @@ export default function DashboardPage() {
                 </section>
                 <section className="rounded-xl bg-panel p-6 text-paper">
                   <h2 className="text-lg font-bold">Taxa de economia</h2>
+                  <p className="text-[13px] text-paper/75">{formatMonthYear(year, month - 1)}</p>
                   <p className="mt-4 font-mono text-4xl font-semibold">
-                    {formatPercent(savingsRate)}
+                    {savingsRate === null ? '—' : formatPercent(savingsRate)}
                   </p>
                   <div
                     aria-hidden="true"
@@ -129,10 +168,14 @@ export default function DashboardPage() {
                   >
                     <div
                       className="h-full origin-left rounded-full bg-signal"
-                      style={{ transform: `scaleX(${savingsRate / 100})` }}
+                      style={{ transform: `scaleX(${Math.max(0, savingsRate ?? 0) / 100})` }}
                     />
                   </div>
-                  <p className="text-sm text-signal">(Receitas − Despesas) ÷ Receitas</p>
+                  <p className="text-sm text-signal">
+                    {savingsRate === null && 'Sem receitas neste mês'}
+                    {savingsRate !== null && savingsRate < 0 && 'Você gastou mais do que recebeu'}
+                    {savingsRate !== null && savingsRate >= 0 && '(Receitas − Despesas) ÷ Receitas'}
+                  </p>
                 </section>
               </div>
 

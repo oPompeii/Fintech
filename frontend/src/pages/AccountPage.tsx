@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
+import CardPanel from '../components/CardPanel';
 import HoldButton from '../components/HoldButton';
 import LegalLinks from '../components/LegalLinks';
 import Switch from '../components/Switch';
@@ -91,11 +92,19 @@ export default function AccountPage() {
           />
         </section>
 
+        <section className="flex flex-col gap-4 py-8">
+          <h2 className="font-display text-[28px] leading-tight text-title">Cartão</h2>
+          <div className="max-w-sm">
+            <CardPanel />
+          </div>
+        </section>
+
         <section className="flex flex-col items-start gap-4 py-8">
           <div>
             <h2 className="font-display text-[28px] leading-tight text-title">Baixar meus dados</h2>
             <p className="mt-2 leading-relaxed text-muted">
-              Um arquivo JSON com sua conta, suas permissões e todas as transações.
+              Um arquivo JSON com sua conta, suas permissões, os dias do cartão, as compras
+              parceladas e todas as transações.
             </p>
           </div>
           <button
@@ -112,8 +121,8 @@ export default function AccountPage() {
           <div>
             <h2 className="font-display text-[28px] leading-tight text-title">Excluir conta</h2>
             <p className="mt-2 leading-relaxed text-muted">
-              Apaga sua conta e todas as transações. Não dá para desfazer. Digite sua senha e segure
-              o botão para confirmar.
+              Apaga sua conta, os dias do cartão e todas as transações. Não dá para desfazer. Digite
+              sua senha e segure o botão para confirmar.
             </p>
           </div>
           <div className="w-full max-w-sm">

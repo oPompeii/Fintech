@@ -28,6 +28,14 @@ export default function PrivacyPage() {
             descrições.
           </li>
           <li>
+            <strong>Dias de fechamento e de vencimento do cartão</strong>, se você informar, para
+            calcular o melhor dia de compra. Não pedimos número, CVV, validade, limite nem banco.
+          </li>
+          <li>
+            <strong>Compras parceladas que você registra</strong> (descrição, categoria, valor,
+            número de parcelas e data), para lançar cada parcela na fatura certa.
+          </li>
+          <li>
             <strong>Data e versão do aceite dos Termos</strong> e a data em que você permitiu o uso
             da IA, para comprovar suas escolhas.
           </li>
@@ -40,8 +48,8 @@ export default function PrivacyPage() {
         </ul>
         <p>
           As bases legais são a execução do serviço que você pediu, o legítimo interesse em manter a
-          segurança e, para a IA, o seu consentimento. Não pedimos CPF, cartão nem acesso ao seu
-          banco.
+          segurança e, para a IA, o seu consentimento. Não pedimos CPF, número do cartão nem acesso
+          ao seu banco.
         </p>
       </LegalSection>
 
@@ -51,6 +59,10 @@ export default function PrivacyPage() {
           ao Gemini, do Google, os totais de receitas e despesas, o saldo, a quantidade de
           transações e o total por categoria. Seu e-mail e as descrições não são enviados nessa
           análise.
+        </p>
+        <p>
+          Os dias do cartão não são enviados à IA: as datas são calculadas pela nossa API. As
+          parcelas que já venceram entram nos totais de despesas.
         </p>
         <p>
           Se uma transação chegar à nossa API sem categoria, a descrição dela também é enviada para
@@ -93,12 +105,20 @@ export default function PrivacyPage() {
 
       <LegalSection title="Cookies e armazenamento no navegador">
         <p>
-          Não usamos cookies. Guardamos no seu navegador apenas três informações necessárias ao
+          Não usamos cookies. Guardamos no seu navegador apenas cinco informações necessárias ao
           funcionamento:
         </p>
         <ul>
           <li>
             <strong>token</strong>: mantém você conectado e some quando a aba é fechada.
+          </li>
+          <li>
+            <strong>mf-balloon</strong>: lembra que o assistente já abriu sozinho e também some com
+            a aba.
+          </li>
+          <li>
+            <strong>mf-chart-period</strong>: lembra se você prefere o gráfico diário, semanal ou
+            mensal.
           </li>
           <li>
             <strong>mf-theme</strong>: lembra se você prefere o tema claro ou escuro.
@@ -108,7 +128,7 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p>
-          Os dois últimos ficam até você limpar os dados do navegador. Se um dia usarmos cookies
+          Os três últimos ficam até você limpar os dados do navegador. Se um dia usarmos cookies
           opcionais, vamos pedir sua permissão antes.
         </p>
       </LegalSection>
@@ -116,8 +136,9 @@ export default function PrivacyPage() {
       <LegalSection title="Por quanto tempo guardamos">
         <p>
           Os dados da conta ficam guardados enquanto ela existir. Ao excluir a conta, o e-mail, a
-          senha, as permissões e todas as transações são apagados do banco de dados na hora. Cópias
-          de segurança e registros técnicos dos provedores podem levar mais tempo para expirar.
+          senha, as permissões, os dias do cartão e todas as transações são apagados do banco de
+          dados na hora. Cópias de segurança e registros técnicos dos provedores podem levar mais
+          tempo para expirar.
         </p>
       </LegalSection>
 

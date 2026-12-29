@@ -1,10 +1,17 @@
 import { PrismaClient } from '@prisma/client';
 import { accountService } from './accountService';
 import { aiService } from './aiService';
+import { todayInSaoPaulo } from '../utils/billing';
 import { ValidationError, NotFoundError } from '../types';
 import type { CreateTransactionDTO, TransactionData, DashboardSummary, TransactionByCategory } from '../types';
 
 const prisma = new PrismaClient();
+
+// Parcelas que ainda não venceram ficam fora do saldo, dos gráficos e da lista
+const postedTransactions = (userId: number) => ({
+  userId,
+  OR: [{ installmentId: null }, { date: { lte: new Date(todayInSaoPaulo()) } }],
+});
 
 export const transactionService = {
   async createTransaction(
@@ -53,12 +60,13 @@ export const transactionService = {
       category: transaction.category,
       date: transaction.date.toISOString(),
       createdAt: transaction.createdAt.toISOString(),
+      installmentId: transaction.installmentId,
     };
   },
 
   async getTransactions(userId: number): Promise<TransactionData[]> {
     const transactions = await prisma.transaction.findMany({
-      where: { userId },
+      where: postedTransactions(userId),
       orderBy: { date: 'desc' },
     });
 
@@ -71,6 +79,7 @@ export const transactionService = {
       category: t.category,
       date: t.date.toISOString(),
       createdAt: t.createdAt.toISOString(),
+      installmentId: t.installmentId,
     }));
   },
 
@@ -92,6 +101,7 @@ export const transactionService = {
       category: transaction.category,
       date: transaction.date.toISOString(),
       createdAt: transaction.createdAt.toISOString(),
+      installmentId: transaction.installmentId,
     };
   },
 
@@ -104,6 +114,11 @@ export const transactionService = {
       throw new NotFoundError('Transação não encontrada');
     }
 
+    // Apagar uma parcela sozinha deixaria a compra com o total errado
+    if (transaction.installmentId) {
+      throw new ValidationError('Esta despesa é uma parcela. Exclua a compra parcelada');
+    }
+
     await prisma.transaction.delete({
       where: { id },
     });
@@ -111,7 +126,7 @@ export const transactionService = {
 
   async getDashboardSummary(userId: number): Promise<DashboardSummary> {
     const transactions = await prisma.transaction.findMany({
-      where: { userId },
+      where: postedTransactions(userId),
     });
 
     const totalIncome = transactions
@@ -132,7 +147,7 @@ export const transactionService = {
 
   async getTransactionsByCategory(userId: number): Promise<TransactionByCategory[]> {
     const transactions = await prisma.transaction.findMany({
-      where: { userId, type: 'expense' },
+      where: { ...postedTransactions(userId), type: 'expense' },
     });
 
     const totalExpense = transactions.reduce((sum, t) => sum + t.amount, 0);

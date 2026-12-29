@@ -395,10 +395,53 @@ Todas as rotas exigem `Authorization: Bearer <JWT_TOKEN>`.
 Liga ou desliga o envio de dados ao Gemini. Body: `{ "enabled": true }`. Retorna o usuário com `aiConsent`.
 
 ### GET /account/export
-Retorna os dados da conta e todas as transações. O hash da senha não é incluído.
+Retorna os dados da conta, os dias do cartão, as compras parceladas e todas as transações. O hash da senha não é incluído.
 
 ### DELETE /account
-Exclui a conta e as transações. Body: `{ "password": "..." }`. Senha errada retorna `400`; depois de 5 tentativas em 15 minutos, `429`.
+Exclui a conta, o cartão, as parcelas e as transações. Body: `{ "password": "..." }`. Senha errada retorna `400`; depois de 5 tentativas em 15 minutos, `429`.
+
+---
+
+## 💳 Cartão e compras parceladas
+
+Todas as rotas exigem `Authorization: Bearer <JWT_TOKEN>`, e o usuário vem sempre do token. Dados inválidos retornam `400`.
+
+A API guarda só os dois dias da fatura, nunca número, CVV, validade, limite ou banco. As datas são calculadas no fuso de São Paulo, sem IA:
+- Dia 29, 30 ou 31 vira o último dia nos meses mais curtos.
+- O vencimento é a primeira ocorrência do dia depois do fechamento.
+- O melhor dia de compra é o seguinte ao fechamento. Uma compra no próprio dia do fechamento conta na fatura seguinte.
+
+### GET /card
+Retorna o cartão, ou `null` se não houver.
+```json
+{
+  "closingDay": 3,
+  "dueDay": 10,
+  "nextDueDate": "2027-01-10",
+  "daysToDue": 12,
+  "bestPurchaseDate": "2027-01-04",
+  "daysToBestPurchase": 6,
+  "bestPurchaseDueDate": "2027-02-10",
+  "closesToday": false
+}
+```
+
+### PUT /card
+Cria ou edita. Body: `{ "closingDay": 3, "dueDay": 10 }`, inteiros diferentes de 1 a 31. As parcelas que ainda vão vencer passam a seguir os dias novos.
+
+### DELETE /card
+Apaga os dias. As parcelas já registradas mantêm suas datas.
+
+### GET /installments
+Lista as compras parceladas, com o que falta vencer e a próxima parcela.
+
+### POST /installments
+Exige um cartão cadastrado. Body: `{ "description": "Geladeira", "category": "Habitação", "totalAmount": 2999.90, "count": 10, "purchaseDate": "2026-09-20" }`, de 2 a 48 parcelas.
+
+Cada parcela vira uma despesa na data em que a fatura vence. Até lá, ela não aparece em `/transactions` nem em `/dashboard`.
+
+### DELETE /installments/:id
+Exclui a compra e todas as parcelas. Uma parcela não pode ser excluída sozinha por `DELETE /transactions/:id`.
 
 ---
 

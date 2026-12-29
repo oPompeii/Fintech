@@ -48,6 +48,17 @@ export const accountService = {
           },
           orderBy: { date: 'desc' },
         },
+        card: { select: { closingDay: true, dueDay: true } },
+        installments: {
+          select: {
+            description: true,
+            category: true,
+            totalAmount: true,
+            count: true,
+            purchaseDate: true,
+          },
+          orderBy: { purchaseDate: 'desc' },
+        },
       },
     });
 
@@ -55,8 +66,8 @@ export const accountService = {
       throw new NotFoundError('Usuário não encontrado');
     }
 
-    const { transactions, ...account } = user;
-    return { exportedAt: new Date(), account, transactions };
+    const { transactions, card, installments, ...account } = user;
+    return { exportedAt: new Date(), account, transactions, card, installments };
   },
 
   async deleteAccount(userId: number, password: unknown): Promise<void> {
@@ -74,7 +85,7 @@ export const accountService = {
       throw new ValidationError('Senha incorreta');
     }
 
-    // As transações são apagadas junto (onDelete: Cascade)
+    // Transações, cartão e parcelas são apagados junto (onDelete: Cascade)
     await prisma.user.delete({ where: { id: userId } });
   },
 };

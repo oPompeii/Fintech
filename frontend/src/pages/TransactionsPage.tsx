@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import AppLayout from '../components/AppLayout';
 import HoldButton from '../components/HoldButton';
+import InstallmentList from '../components/InstallmentList';
 import SegmentedControl from '../components/SegmentedControl';
 import TransactionForm from '../components/TransactionForm';
 import TransactionRow from '../components/TransactionRow';
+import { useCardStore } from '../store/cardStore';
 import { useTransactionStore } from '../store/transactionStore';
 import type { Transaction } from '../types';
 
@@ -16,8 +18,18 @@ const FILTERS: { value: Filter; label: string }[] = [
 ];
 
 export default function TransactionsPage() {
-  const { transactions, fetchTransactions, deleteTransaction, isLoading, error } =
-    useTransactionStore();
+  const {
+    transactions,
+    installments,
+    fetchTransactions,
+    fetchInstallments,
+    deleteTransaction,
+    deleteInstallment,
+    setError,
+    isLoading,
+    error,
+  } = useTransactionStore();
+  const card = useCardStore((state) => state.card);
   const listTitleRef = useRef<HTMLHeadingElement>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
@@ -28,6 +40,11 @@ export default function TransactionsPage() {
     fetchTransactions().catch(() => undefined);
   }, [fetchTransactions]);
 
+  useEffect(() => {
+    // Runs again when the card days change, because the due dates follow them
+    fetchInstallments().catch(() => setError('Não foi possível buscar as compras parceladas.'));
+  }, [fetchInstallments, setError, card]);
+
   const handleDelete = async (id: number) => {
     try {
       await deleteTransaction(id);
@@ -35,6 +52,15 @@ export default function TransactionsPage() {
       listTitleRef.current?.focus();
     } catch {
       // The store keeps the error message, shown below
+    }
+  };
+
+  const handleDeleteInstallment = async (id: number) => {
+    try {
+      await deleteInstallment(id);
+      listTitleRef.current?.focus();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Não foi possível excluir a compra.');
     }
   };
 
@@ -67,6 +93,13 @@ export default function TransactionsPage() {
         </section>
 
         <section className="flex min-w-0 flex-col gap-4">
+          {installments.length > 0 && (
+            <div className="mb-2 flex flex-col gap-4">
+              <h2 className="text-lg font-bold text-title">Compras parceladas</h2>
+              <InstallmentList installments={installments} onDelete={handleDeleteInstallment} />
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 ref={listTitleRef} tabIndex={-1} className="text-lg font-bold text-title">
@@ -120,11 +153,14 @@ export default function TransactionsPage() {
                     key={transaction.id}
                     transaction={transaction}
                     action={
-                      <HoldButton
-                        label="Excluir"
-                        description={`Excluir ${transaction.description}`}
-                        onConfirm={() => handleDelete(transaction.id)}
-                      />
+                      // An installment is deleted with its purchase, in the list above
+                      transaction.installmentId === null && (
+                        <HoldButton
+                          label="Excluir"
+                          description={`Excluir ${transaction.description}`}
+                          onConfirm={() => handleDelete(transaction.id)}
+                        />
+                      )
                     }
                   />
                 ))}

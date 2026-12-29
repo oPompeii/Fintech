@@ -9,6 +9,7 @@ import authRoutes from './routes/auth';
 import transactionRoutes from './routes/transactions';
 import dashboardRoutes from './routes/dashboard';
 import accountRoutes from './routes/account';
+import { cardRoutes, installmentRoutes } from './routes/card';
 
 const app = express();
 
@@ -56,6 +57,8 @@ app.use('/auth', authRoutes);
 app.use('/transactions', transactionRoutes);
 app.use('/dashboard', dashboardRoutes);
 app.use('/account', accountRoutes);
+app.use('/card', cardRoutes);
+app.use('/installments', installmentRoutes);
 
 // 404
 app.use((req, res) => {

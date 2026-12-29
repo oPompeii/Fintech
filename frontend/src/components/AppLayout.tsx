@@ -10,6 +10,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import { useCardStore } from '../store/cardStore';
 import { useInsightsStore } from '../store/insightsStore';
 import { useThemeStore } from '../store/themeStore';
 import Advisor from './Advisor';
@@ -36,7 +37,12 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useThemeStore();
   const fetchInsights = useInsightsStore((state) => state.fetchInsights);
+  const fetchCard = useCardStore((state) => state.fetchCard);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    fetchCard();
+  }, [fetchCard]);
 
   useEffect(() => {
     // The AI only runs with the user's permission

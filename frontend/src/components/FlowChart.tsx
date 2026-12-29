@@ -8,7 +8,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import type { MonthlyFlow } from '../utils/monthlyFlow';
+import type { FlowPoint } from '../utils/flow';
 import { formatCurrency } from '../utils/format';
 
 function formatAxis(value: number): string {
@@ -19,7 +19,7 @@ function formatAxis(value: number): string {
 
 const TICK = { fill: 'var(--text-muted)', fontSize: 12 };
 
-export default function FlowChart({ data }: { data: MonthlyFlow[] }) {
+export default function FlowChart({ data }: { data: FlowPoint[] }) {
   return (
     <>
       <div aria-hidden="true" className="h-60 w-full">
@@ -34,7 +34,7 @@ export default function FlowChart({ data }: { data: MonthlyFlow[] }) {
             accessibilityLayer={false}
           >
             <CartesianGrid stroke="var(--border)" vertical={false} />
-            <XAxis dataKey="month" axisLine={false} tickLine={false} tick={TICK} dy={8} />
+            <XAxis dataKey="label" axisLine={false} tickLine={false} tick={TICK} dy={8} />
             <YAxis
               axisLine={false}
               tickLine={false}
@@ -75,9 +75,9 @@ export default function FlowChart({ data }: { data: MonthlyFlow[] }) {
         </ResponsiveContainer>
       </div>
       <ul className="sr-only">
-        {data.map(({ month, income, expense }) => (
-          <li key={month}>
-            {month}: receitas {formatCurrency(income)}, despesas {formatCurrency(expense)}
+        {data.map(({ label, income, expense }) => (
+          <li key={label}>
+            {label}: receitas {formatCurrency(income)}, despesas {formatCurrency(expense)}
           </li>
         ))}
       </ul>

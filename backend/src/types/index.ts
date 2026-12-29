@@ -1,4 +1,5 @@
 import { Request } from 'express';
+import type { CardDays, CardSchedule } from '../utils/billing';
 
 // User
 export interface UserData {
@@ -36,6 +37,31 @@ export interface TransactionData {
   category: string;
   date: string;
   createdAt: string;
+  /** Compra parcelada a que esta despesa pertence */
+  installmentId: number | null;
+}
+
+// Cartão e compras parceladas
+export type CardData = CardDays & CardSchedule;
+
+export interface CreateInstallmentDTO {
+  description: string;
+  category: string;
+  totalAmount: number;
+  count: number;
+  /** AAAA-MM-DD */
+  purchaseDate: string;
+}
+
+export interface InstallmentData {
+  id: number;
+  description: string;
+  category: string;
+  totalAmount: number;
+  count: number;
+  remainingCount: number;
+  remainingAmount: number;
+  next: { number: number; amount: number; dueDate: string } | null;
 }
 
 // Dashboard
@@ -110,5 +136,13 @@ export interface AccountExport {
     category: string;
     date: Date;
     createdAt: Date;
+  }[];
+  card: CardDays | null;
+  installments: {
+    description: string;
+    category: string;
+    totalAmount: number;
+    count: number;
+    purchaseDate: Date;
   }[];
 }

@@ -27,6 +27,15 @@ export function formatDay(date: string): string {
   return `${day} ${formatShortMonth(parsed.getUTCFullYear(), parsed.getUTCMonth())}`;
 }
 
+/** "4 de janeiro" */
+export function formatLongDay(date: string): string {
+  return new Date(date).toLocaleDateString('pt-BR', {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  });
+}
+
 export function formatShortMonth(year: number, month: number): string {
   return new Date(year, month).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
 }
