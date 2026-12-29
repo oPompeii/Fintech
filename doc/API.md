@@ -48,13 +48,15 @@ curl -X POST http://localhost:5000/auth/register \
   -H "Content-Type: application/json" \
   -d '{
     "email": "usuario@exemplo.com",
-    "password": "Senha123!"
+    "password": "Senha123!",
+    "acceptedTerms": true
   }'
 ```
 
 **Body:**
 | Campo | Tipo | Validação |
 |-------|------|-----------|
+| `acceptedTerms` | boolean | Obrigatório, precisa ser `true` |
 | `email` | string | Email válido, único |
 | `password` | string | Min 8 chars, 1 maiúscula, 1 número |
 
@@ -382,6 +384,21 @@ curl -X DELETE http://localhost:5000/transactions/42 \
   "code": "FORBIDDEN"
 }
 ```
+
+---
+
+## 🔒 Conta e privacidade
+
+Todas as rotas exigem `Authorization: Bearer <JWT_TOKEN>`.
+
+### PUT /account/ai-consent
+Liga ou desliga o envio de dados ao Gemini. Body: `{ "enabled": true }`. Retorna o usuário com `aiConsent`.
+
+### GET /account/export
+Retorna os dados da conta e todas as transações. O hash da senha não é incluído.
+
+### DELETE /account
+Exclui a conta e as transações. Body: `{ "password": "..." }`. Senha errada retorna `400`; depois de 5 tentativas em 15 minutos, `429`.
 
 ---
 

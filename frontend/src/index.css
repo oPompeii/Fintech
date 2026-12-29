@@ -2,60 +2,78 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Original brand palette: black, gold and warm grays. The light theme derives from it. */
+/* Identity: ink blue, sand and warm white. Sand marks what can be clicked. */
 :root {
-  --bg: #000000;
-  --surface: #0d0d0d;
-  --panel: #1a1a1a;
-  --border: #242424;
-  --input-border: #656260;
-  --text: #f2f0ec;
-  --text-muted: #9c9993;
-  --title: #f2f0ec;
-  --accent: #d4a345;
-  --focus: #d4a345;
-  --button: #c9a15c;
-  --button-text: #000000;
-  --income: #7bc9a0;
-  --expense: #dd8983;
-  --segment-bg: #1a1a1a;
-  --hold-fill: #4a1f1c;
-  --progress-bar: #4a3b1c;
-  --cta-band: #1a1a1a;
-  --chart-1: #c9a15c;
-  --chart-2: #f5e4c4;
-  --chart-3: #9c9993;
-  --chart-4: #8f7238;
-  --chart-5: #656260;
-  --chart-6: #4a3b1c;
+  /* Brand colors: the same in both themes, as RGB so Tailwind can apply opacity */
+  --night: 11 27 51;
+  --deep: 11 27 51;
+  --paper: 246 240 230;
+  --smoke: 105 111 122;
+  --signal: 217 195 160;
+  --on-signal: #0b1b33;
+}
+
+/* data-theme also works on a section, to alternate light and dark on the home page */
+:root,
+[data-theme='dark'] {
+  --bg: #0b1b33;
+  --surface: #14253f;
+  --panel: #1d2f4b;
+  --border: #2b3b55;
+  --input-border: #818b9b;
+  --text: #f6f0e6;
+  --text-muted: #b9bcc2;
+  --title: #f6f0e6;
+  --accent: #d9c3a0;
+  --focus: #f6f0e6;
+  --button: #d9c3a0;
+  --button-text: #0b1b33;
+  --income: #9fcbab;
+  --expense: #eba08c;
+  --segment-bg: #1d2f4b;
+  --hold-fill: #5a2f35;
+  --progress-bar: #4a5a75;
+  --cta-band: #14253f;
+  --chart-1: #d9c3a0;
+  --chart-2: #f6f0e6;
+  --chart-3: #8e9aae;
+  --chart-4: #566783;
+  --chart-5: #b08f63;
+  --chart-6: #37496a;
+  --logo-1: #ead9bd;
+  --logo-2: #b8976a;
+  --logo-eye: #0b1b33;
   color-scheme: dark;
 }
 
-:root[data-theme='light'] {
-  --bg: #f7f5f1;
-  --surface: #ffffff;
-  --panel: #0d0d0d;
-  --border: #dedcd7;
-  --input-border: #85817b;
-  --text: #0a0a0a;
-  --text-muted: #5c5956;
-  --title: #0a0a0a;
-  --accent: #6b5629;
-  --focus: #8f7238;
-  --button: #c9a15c;
-  --button-text: #000000;
-  --income: #2c7350;
-  --expense: #a83f39;
-  --segment-bg: #eceae5;
-  --hold-fill: #f3d3d0;
-  --progress-bar: #6b5629;
-  --cta-band: #f5e4c4;
-  --chart-1: #6b5629;
-  --chart-2: #c9a15c;
-  --chart-3: #656260;
-  --chart-4: #edd09c;
-  --chart-5: #9c9993;
-  --chart-6: #c9c7c2;
+[data-theme='light'] {
+  --bg: #e6dccb;
+  --surface: #f3ecdf;
+  --panel: #0b1b33;
+  --border: #cbbfa9;
+  --input-border: #756d5e;
+  --text: #0b1b33;
+  --text-muted: #4d4f55;
+  --title: #0b1b33;
+  --accent: #0b1b33;
+  --focus: #0b1b33;
+  --button: #0b1b33;
+  --button-text: #f6f0e6;
+  --income: #1f5f40;
+  --expense: #97321f;
+  --segment-bg: #d9cdb8;
+  --hold-fill: #e8c4b6;
+  --progress-bar: #8f9bb0;
+  --cta-band: #f3ecdf;
+  --chart-1: #0b1b33;
+  --chart-2: #a07a48;
+  --chart-3: #566783;
+  --chart-4: #8f9bb0;
+  --chart-5: #756d5e;
+  --chart-6: #c3b498;
+  --logo-1: #0b1b33;
+  --logo-2: #8a6a3e;
+  --logo-eye: #f6f0e6;
   color-scheme: light;
 }
 
@@ -76,6 +94,11 @@
 }
 
 @layer components {
+  /* Keeps section titles clear of the fixed header */
+  section[id] {
+    scroll-margin-top: 68px;
+  }
+
   .card {
     @apply rounded-xl border border-line bg-surface;
   }
@@ -100,6 +123,18 @@
     @apply min-h-[44px] font-semibold text-accent;
   }
 
+  .legal-text ul {
+    @apply flex list-disc flex-col gap-2 pl-6;
+  }
+
+  .legal-text strong {
+    @apply font-semibold text-ink;
+  }
+
+  .legal-text a {
+    @apply font-semibold text-accent underline underline-offset-4;
+  }
+
   .skeleton {
     @apply animate-pulse rounded-xl border border-line bg-surface;
   }
@@ -111,6 +146,42 @@
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Room for g, p and ç inside the mask that hides each title line. GSAP adds these classes, so they stay outside Tailwind's layers. */
+.title-line-mask,
+.split-line-mask {
+  margin-bottom: -0.2em;
+  padding-bottom: 0.2em;
+}
+
+/* One grade for every photo: calmer colors and a warm tint, so they read as one set */
+.photo {
+  filter: saturate(0.72) sepia(0.14);
+}
+
+/* Each home page feature opens from the bottom edge */
+.feature-visual {
+  animation: feature-open 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.feature-bar {
+  animation: feature-grow 0.9s 0.15s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes feature-open {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes feature-grow {
+  from {
+    transform: scaleX(0);
   }
 }
 

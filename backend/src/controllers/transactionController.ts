@@ -1,6 +1,7 @@
 import { Response, NextFunction } from 'express';
 import { z } from 'zod';
 import { transactionService } from '../services/transactionService';
+import { accountService } from '../services/accountService';
 import { aiService, CATEGORIES } from '../services/aiService';
 import type { AuthRequest } from '../types';
 
@@ -125,6 +126,12 @@ export const transactionController = {
     try {
       if (!req.user) {
         res.status(401).json({ error: 'Não autenticado' });
+        return;
+      }
+
+      // Sem autorização, nenhum dado sai para o Gemini
+      if (!(await accountService.hasAiConsent(req.user.id))) {
+        res.status(200).json({ success: true, data: [] });
         return;
       }
 

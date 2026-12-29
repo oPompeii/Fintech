@@ -22,12 +22,12 @@ describe('authService', () => {
 
     it('should throw error if email is invalid', async () => {
       await expect(
-        authService.register('invalid-email', 'password123')
+        authService.register('invalid-email', 'password123', true)
       ).rejects.toBeInstanceOf(ValidationError);
     });
 
     it('should throw error if password is too short', async () => {
-      await expect(authService.register('test@example.com', 'short')).rejects.toBeInstanceOf(
+      await expect(authService.register('test@example.com', 'short', true)).rejects.toBeInstanceOf(
         ValidationError
       );
     });

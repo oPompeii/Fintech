@@ -3,6 +3,7 @@ export interface User {
   id: number;
   email: string;
   createdAt: string;
+  aiConsent: boolean;
 }
 
 export interface AuthState {

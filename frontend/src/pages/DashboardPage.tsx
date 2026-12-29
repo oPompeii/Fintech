@@ -7,15 +7,13 @@ import FlowChart from '../components/FlowChart';
 import MetricCard from '../components/MetricCard';
 import TransactionRow from '../components/TransactionRow';
 import { api } from '../services/api';
-import { useInsightsStore } from '../store/insightsStore';
 import { useTransactionStore } from '../store/transactionStore';
 import type { DashboardSummary, TransactionByCategory } from '../types';
-import { formatCurrency, formatPercent, stripEmoji } from '../utils/format';
+import { formatCurrency, formatPercent } from '../utils/format';
 import { getMonthlyFlow } from '../utils/monthlyFlow';
 
 export default function DashboardPage() {
   const { transactions, fetchTransactions } = useTransactionStore();
-  const insights = useInsightsStore((state) => state.insights);
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [categories, setCategories] = useState<TransactionByCategory[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -130,27 +128,13 @@ export default function DashboardPage() {
                     className="my-4 h-2 overflow-hidden rounded-full bg-paper/20"
                   >
                     <div
-                      className="h-full origin-left rounded-full bg-gold"
+                      className="h-full origin-left rounded-full bg-signal"
                       style={{ transform: `scaleX(${savingsRate / 100})` }}
                     />
                   </div>
-                  <p className="text-sm text-gold">(Receitas − Despesas) ÷ Receitas</p>
+                  <p className="text-sm text-signal">(Receitas − Despesas) ÷ Receitas</p>
                 </section>
               </div>
-
-              {/* On desktop the insights live in the sidebar */}
-              {insights.length > 0 && (
-                <section className="card p-4 sm:p-6 lg:hidden">
-                  <h2 className="mb-3 text-lg font-bold text-title">Insights</h2>
-                  <ul className="flex flex-col gap-3 text-sm leading-relaxed">
-                    {insights.map((insight) => (
-                      <li key={insight.message} className="border-t border-line pt-3">
-                        {stripEmoji(insight.message)}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
 
               <section className="card overflow-hidden">
                 <div className="flex items-center justify-between border-b border-line px-4 py-2 sm:px-6">

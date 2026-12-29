@@ -17,6 +17,12 @@ model User {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
+  // Aceite dos termos (nulo em contas criadas antes desta regra)
+  termsVersion    String?
+  termsAcceptedAt DateTime?
+  // Permissão para enviar dados à IA. Nulo = não autorizado
+  aiConsentAt     DateTime?
+
   transactions Transaction[]
 
   @@map("users")

@@ -3,7 +3,14 @@ export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
+      screens: {
+        // Room for the pinned panel scene, and motion allowed. Same query in useHomeMotion.ts
+        pin: {
+          raw: '(min-width: 1024px) and (min-height: 580px) and (prefers-reduced-motion: no-preference)',
+        },
+      },
       fontFamily: {
+        display: ['Marcellus', 'Georgia', 'serif'],
         sans: ['"IBM Plex Sans"', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
       },
@@ -27,11 +34,12 @@ export default {
         cta: 'var(--cta-band)',
         panel: 'var(--panel)',
         // Brand colors: identical in both themes
-        night: '#000000',
-        deep: '#0A0A0A',
-        paper: '#F2F0EC',
-        smoke: '#656260',
-        gold: '#C9A15C',
+        night: 'rgb(var(--night) / <alpha-value>)',
+        deep: 'rgb(var(--deep) / <alpha-value>)',
+        paper: 'rgb(var(--paper) / <alpha-value>)',
+        smoke: 'rgb(var(--smoke) / <alpha-value>)',
+        'on-signal': 'var(--on-signal)',
+        signal: 'rgb(var(--signal) / <alpha-value>)',
       },
     },
   },

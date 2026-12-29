@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import { accountService } from './accountService';
 import { aiService } from './aiService';
 import { ValidationError, NotFoundError } from '../types';
 import type { CreateTransactionDTO, TransactionData, DashboardSummary, TransactionByCategory } from '../types';
@@ -23,8 +24,13 @@ export const transactionService = {
       throw new ValidationError('Tipo deve ser "expense" ou "income"');
     }
 
-    // Usar categoria escolhida pelo usuário, ou categorizar com IA
-    const category = data.category ?? (await aiService.categorizeTransaction(data.description));
+    // Usar categoria escolhida pelo usuário, ou categorizar com IA se ele autorizou
+    let category = data.category;
+    if (!category) {
+      category = (await accountService.hasAiConsent(userId))
+        ? await aiService.categorizeTransaction(data.description)
+        : 'Outro';
+    }
 
     // Criar transação
     const transaction = await prisma.transaction.create({

@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout';
 import ProgressButton from '../components/ProgressButton';
 import TextField from '../components/TextField';
@@ -9,13 +9,16 @@ import { getEmailError, getPasswordError } from '../utils/validation';
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const accountDeleted = !!useLocation().state?.accountDeleted;
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<{ email?: string | null; password?: string | null }>({});
-  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
+  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(
+    accountDeleted ? { text: 'Sua conta e seus dados foram excluídos.', isError: false } : null
+  );
   const [busy, setBusy] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
@@ -46,7 +49,7 @@ export default function LoginPage() {
       description="Uma visão consolidada de saldo, receitas e despesas, pensada para quem trata dinheiro com seriedade."
     >
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-        <h1 className="text-[28px] font-bold text-title">Entrar</h1>
+        <h1 className="font-display text-[40px] leading-tight text-title">Entrar</h1>
         <p className="mb-2 text-muted">Acesse sua conta Mini Fintech.</p>
 
         <TextField

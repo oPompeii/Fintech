@@ -8,6 +8,7 @@ export function useAuth() {
   const login = useAuthStore((state) => state.login);
   const register = useAuthStore((state) => state.register);
   const logout = useAuthStore((state) => state.logout);
+  const setAiConsent = useAuthStore((state) => state.setAiConsent);
   const setError = useAuthStore((state) => state.setError);
   const checkAuth = useAuthStore((state) => state.checkAuth);
 
@@ -22,6 +23,7 @@ export function useAuth() {
     login,
     register,
     logout,
+    setAiConsent,
     setError,
     checkAuth,
   };

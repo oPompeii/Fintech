@@ -1,7 +1,8 @@
 import bcrypt from 'bcrypt';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, type User } from '@prisma/client';
 import { generateToken } from '../utils/jwt';
 import { AuthenticationError, ValidationError } from '../types';
+import { TERMS_VERSION } from '../config/legal';
 import type { UserData } from '../types';
 
 const prisma = new PrismaClient();
@@ -11,8 +12,21 @@ interface AuthResponse {
   token: string;
 }
 
+export function toUserData(user: User): UserData {
+  return {
+    id: user.id,
+    email: user.email,
+    createdAt: user.createdAt.toISOString(),
+    aiConsent: user.aiConsentAt !== null,
+  };
+}
+
 export const authService = {
-  async register(email: string, password: string): Promise<AuthResponse> {
+  async register(
+    email: string,
+    password: string,
+    acceptedTerms: boolean
+  ): Promise<AuthResponse> {
     // Validar email
     if (!email || !email.includes('@')) {
       throw new ValidationError('Email inválido');
@@ -21,6 +35,11 @@ export const authService = {
     // Validar senha
     if (!password || password.length < 6) {
       throw new ValidationError('Senha deve ter no mínimo 6 caracteres');
+    }
+
+    // O aceite precisa ser explícito: só o valor true conta
+    if (acceptedTerms !== true) {
+      throw new ValidationError('É preciso aceitar os Termos de Uso para criar a conta');
     }
 
     // Verificar se usuário já existe
@@ -40,6 +59,8 @@ export const authService = {
       data: {
         email,
         password: hashedPassword,
+        termsVersion: TERMS_VERSION,
+        termsAcceptedAt: new Date(),
       },
     });
 
@@ -50,11 +71,7 @@ export const authService = {
     });
 
     return {
-      user: {
-        id: user.id,
-        email: user.email,
-        createdAt: user.createdAt.toISOString(),
-      },
+      user: toUserData(user),
       token,
     };
   },
@@ -88,11 +105,7 @@ export const authService = {
     });
 
     return {
-      user: {
-        id: user.id,
-        email: user.email,
-        createdAt: user.createdAt.toISOString(),
-      },
+      user: toUserData(user),
       token,
     };
   },
@@ -106,10 +119,6 @@ export const authService = {
       throw new AuthenticationError('Usuário não encontrado');
     }
 
-    return {
-      id: user.id,
-      email: user.email,
-      createdAt: user.createdAt.toISOString(),
-    };
+    return toUserData(user);
   },
 };

@@ -13,6 +13,9 @@
     "lint:fix": "eslint src --ext .ts,.tsx --fix"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "@fontsource/ibm-plex-sans": "^6.0.1",
+    "@fontsource/marcellus": "^6.0.0",
     "@gsap/react": "^2.1.2",
     "axios": "^1.6.2",
     "gsap": "^3.15.1",

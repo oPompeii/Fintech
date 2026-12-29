@@ -5,6 +5,7 @@ export interface UserData {
   id: number;
   email: string;
   createdAt: string;
+  aiConsent: boolean;
 }
 
 export interface AuthPayload {
@@ -90,4 +91,24 @@ export class NotFoundError extends Error {
     super(message);
     this.name = 'NotFoundError';
   }
+}
+
+// Account
+export interface AccountExport {
+  exportedAt: Date;
+  account: {
+    email: string;
+    createdAt: Date;
+    termsVersion: string | null;
+    termsAcceptedAt: Date | null;
+    aiConsentAt: Date | null;
+  };
+  transactions: {
+    description: string;
+    amount: number;
+    type: string;
+    category: string;
+    date: Date;
+    createdAt: Date;
+  }[];
 }

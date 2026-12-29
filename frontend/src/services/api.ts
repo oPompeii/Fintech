@@ -15,6 +15,7 @@ export class ApiError extends Error {
 interface RequestOptions {
   headers?: Record<string, string>;
   params?: Record<string, unknown>;
+  data?: unknown;
 }
 
 class ApiClient {

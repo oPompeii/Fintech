@@ -1,9 +1,18 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
-import { ArrowLeftRight, Home, LayoutDashboard } from 'lucide-react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import {
+  ArrowLeftRight,
+  Home,
+  LayoutDashboard,
+  LogOut,
+  Moon,
+  ShieldCheck,
+  Sun,
+} from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useInsightsStore } from '../store/insightsStore';
-import { stripEmoji } from '../utils/format';
+import { useThemeStore } from '../store/themeStore';
+import Advisor from './Advisor';
 import Brand from './Brand';
 import ThemeToggle from './ThemeToggle';
 
@@ -13,6 +22,9 @@ const NAV_ITEMS = [
   { to: '/', icon: Home, label: 'Home' },
 ];
 
+const SIDE_BUTTON =
+  'flex h-11 items-center gap-3 rounded-lg px-3 text-muted transition-colors hover:bg-surface hover:text-title';
+
 interface AppLayoutProps {
   title: string;
   children: ReactNode;
@@ -20,13 +32,16 @@ interface AppLayoutProps {
 
 export default function AppLayout({ title, children }: AppLayoutProps) {
   const { user, logout } = useAuth();
+  const aiConsent = !!user?.aiConsent;
   const navigate = useNavigate();
-  const { insights, fetchInsights } = useInsightsStore();
+  const { theme, toggleTheme } = useThemeStore();
+  const fetchInsights = useInsightsStore((state) => state.fetchInsights);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    fetchInsights();
-  }, [fetchInsights]);
+    // The AI only runs with the user's permission
+    if (aiConsent) fetchInsights();
+  }, [aiConsent, fetchInsights]);
 
   const handleLogout = () => {
     logout();
@@ -35,46 +50,51 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
 
   return (
     <div className="min-h-screen lg:flex">
-      {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-60 flex-none flex-col gap-8 overflow-y-auto bg-panel px-4 py-6 text-paper lg:flex print:!hidden">
-        <div className="px-4">
+      {/* Desktop sidebar: same background as the page, separated by a single line */}
+      <aside className="sticky top-0 hidden h-screen w-60 flex-none flex-col gap-8 overflow-y-auto border-r border-line bg-bg p-4 text-title lg:flex print:!hidden">
+        <div className="px-3">
           <Brand to="/dashboard" />
         </div>
-        <nav aria-label="Principal" className="flex flex-col gap-2">
-          {NAV_ITEMS.map(({ to, label }) => (
+        <nav aria-label="Principal" className="flex flex-col gap-1">
+          {NAV_ITEMS.map(({ to, icon: Icon, label }) => (
             <NavLink
               key={to}
               to={to}
               className={({ isActive }) =>
-                `flex h-12 items-center rounded-lg px-4 font-semibold ${
-                  isActive ? 'bg-gold text-deep' : 'text-paper hover:bg-paper/10'
+                `group flex h-11 items-center gap-3 rounded-lg px-3 text-[15px] transition-colors ${
+                  isActive
+                    ? 'bg-segment font-semibold text-title [&>svg]:text-accent'
+                    : 'text-muted hover:bg-surface hover:text-title'
                 }`
               }
             >
+              <Icon size={18} aria-hidden="true" />
               {label}
             </NavLink>
           ))}
         </nav>
-        <div className="mt-auto flex flex-col gap-4">
-          {insights.slice(0, 2).map((insight) => (
-            <p
-              key={insight.message}
-              className="rounded-lg border border-smoke p-4 text-sm leading-normal"
-            >
-              {stripEmoji(insight.message)}
-            </p>
-          ))}
-          <div className="flex items-center justify-between gap-3 pl-4">
-            <span className="truncate">{user?.email.split('@')[0]}</span>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="min-h-[44px] rounded-lg px-4 font-semibold hover:bg-paper/10"
-            >
-              Sair
-            </button>
-          </div>
-          <ThemeToggle />
+        <div className="mt-auto flex flex-col gap-1 border-t border-line pt-4 text-[15px]">
+          <NavLink
+            to="/conta"
+            className={({ isActive }) =>
+              `${SIDE_BUTTON} ${isActive ? 'bg-segment font-semibold text-title' : ''}`
+            }
+          >
+            <ShieldCheck size={18} aria-hidden="true" />
+            Conta e privacidade
+          </NavLink>
+          <button type="button" onClick={toggleTheme} className={SIDE_BUTTON}>
+            {theme === 'dark' ? (
+              <Sun size={18} aria-hidden="true" />
+            ) : (
+              <Moon size={18} aria-hidden="true" />
+            )}
+            {theme === 'dark' ? 'Tema claro' : 'Tema escuro'}
+          </button>
+          <button type="button" onClick={handleLogout} className={SIDE_BUTTON}>
+            <LogOut size={18} aria-hidden="true" />
+            Sair
+          </button>
         </div>
       </aside>
 
@@ -101,6 +121,13 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
               {menuOpen && (
                 <div className="card absolute right-0 top-14 z-30 w-60 p-4 shadow-lg">
                   <p className="truncate text-sm text-muted">{user?.email}</p>
+                  <Link
+                    to="/conta"
+                    onClick={() => setMenuOpen(false)}
+                    className="link-button flex items-center"
+                  >
+                    Conta e privacidade
+                  </Link>
                   <button
                     type="button"
                     onClick={handleLogout}
@@ -114,14 +141,16 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
           </div>
         </header>
 
-        <main className="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 pb-28 pt-6 lg:p-8 print:p-0">
+        <main className="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 pb-48 pt-6 lg:p-8 lg:pb-32 print:p-0">
           <div className="flex items-center justify-between gap-4">
-            <h1 className="text-2xl font-bold text-title lg:text-[28px]">{title}</h1>
+            <h1 className="font-display text-3xl text-title lg:text-[40px]">{title}</h1>
             <span className="hidden truncate text-muted lg:block">{user?.email}</span>
           </div>
           {children}
         </main>
       </div>
+
+      <Advisor />
 
       {/* Mobile bottom bar */}
       <nav

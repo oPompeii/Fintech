@@ -5,8 +5,8 @@ import type { AuthRequest } from '../types';
 export const authController = {
   async register(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const { email, password } = req.body;
-      const result = await authService.register(email, password);
+      const { email, password, acceptedTerms } = req.body;
+      const result = await authService.register(email, password, acceptedTerms);
       res.status(201).json({
         success: true,
         data: result,

@@ -24,9 +24,10 @@ O **Mini Fintech** é um projeto pessoal de portfólio que simula um aplicativo 
 
 - 🔐 **Autenticação** com JWT (login/registro com senha criptografada via bcrypt)
 - 💸 **CRUD de transações** (receitas e despesas) com validação via Zod
-- 🤖 **Categorização automática com IA** — o Gemini sugere a categoria de cada transação a partir da descrição, mas o usuário sempre pode escolher manualmente
+- 🤖 **Categorização automática com IA** — a API sugere a categoria de transações enviadas sem uma, se o usuário permitir o uso da IA
 - 📊 **Dashboard interativo** com resumo de saldo, receitas, despesas e um gráfico de pizza (donut) de despesas por categoria
 - 💡 **Insights automáticos** gerados por IA com base no histórico de gastos
+- 🔒 **Privacidade** — política e termos no app, IA só com permissão, exportação dos dados e exclusão da conta
 - 🗂️ **Filtros** de transações por período, tipo e categoria
 
 ---
@@ -140,6 +141,8 @@ O backend usa o **Google Gemini** (via endpoint compatível com a API da OpenAI)
 
 - **Categorização automática**: ao criar uma transação sem categoria definida, a IA analisa a descrição e classifica entre `Alimentação`, `Transporte`, `Habitação`, `Utilidades`, `Lazer`, `Saúde`, `Educação`, `Shopping` ou `Outro`.
 - **Insights**: a partir do histórico de transações, a IA gera mensagens curtas com observações sobre os hábitos de consumo do usuário.
+
+As duas só funcionam para quem ligou a IA em **Conta e privacidade**; sem isso, nada é enviado ao Gemini.
 
 Caso a `GEMINI_API_KEY` não esteja configurada, essas features ficam desabilitadas e o restante da aplicação continua funcionando normalmente.
 

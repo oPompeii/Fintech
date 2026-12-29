@@ -8,6 +8,7 @@ import { errorHandler } from './middleware/errorHandler';
 import authRoutes from './routes/auth';
 import transactionRoutes from './routes/transactions';
 import dashboardRoutes from './routes/dashboard';
+import accountRoutes from './routes/account';
 
 const app = express();
 
@@ -54,6 +55,7 @@ app.get('/health', (_req, res) => {
 app.use('/auth', authRoutes);
 app.use('/transactions', transactionRoutes);
 app.use('/dashboard', dashboardRoutes);
+app.use('/account', accountRoutes);
 
 // 404
 app.use((req, res) => {

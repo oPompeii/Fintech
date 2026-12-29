@@ -6,7 +6,8 @@ import { useTransactionStore } from './transactionStore';
 
 interface AuthStoreActions {
   login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string) => Promise<void>;
+  register: (email: string, password: string, acceptedTerms: boolean) => Promise<void>;
+  setAiConsent: (enabled: boolean) => Promise<void>;
   logout: () => void;
   setUser: (user: User | null) => void;
   setToken: (token: string | null) => void;
@@ -48,12 +49,13 @@ export const useAuthStore = create<AuthStore>((set) => ({
     }
   },
 
-  register: async (email: string, password: string) => {
+  register: async (email: string, password: string, acceptedTerms: boolean) => {
     set({ isLoading: true, error: null });
     try {
       const response = await api.post<{ user: User; token: string }>('/auth/register', {
         email,
         password,
+        acceptedTerms,
       });
       sessionStorage.setItem('token', response.token);
       set({ user: response.user, token: response.token, isLoading: false });
@@ -62,6 +64,13 @@ export const useAuthStore = create<AuthStore>((set) => ({
       set({ error: errorMessage, isLoading: false });
       throw error;
     }
+  },
+
+  setAiConsent: async (enabled: boolean) => {
+    const user = await api.put<User>('/account/ai-consent', { enabled });
+    // Drops insights already on screen, or lets them load for the first time
+    useInsightsStore.getState().reset();
+    set({ user });
   },
 
   logout: () => {

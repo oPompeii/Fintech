@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import photo from '../assets/hero-mini-fintech.jpg';
 import Brand from './Brand';
+import Photo, { PHOTOS } from './home/Photo';
+import LegalLinks from './LegalLinks';
 import ThemeToggle from './ThemeToggle';
 
 interface AuthLayoutProps {
@@ -19,34 +20,51 @@ export default function AuthLayout({
   return (
     <div className="relative flex min-h-screen flex-col bg-night lg:grid lg:grid-cols-2 lg:bg-bg">
       {/* Mobile banner */}
-      <div
-        className="h-44 flex-none bg-cover px-4 pt-6 text-paper lg:hidden"
-        style={{
-          backgroundImage: `linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.75)), linear-gradient(rgba(128,128,128,.55), rgba(128,128,128,.55)), url(${photo})`,
-          // The gray layer only lowers the saturation of the photo
-          backgroundBlendMode: 'normal, saturation, normal',
-          backgroundPosition: '30% center',
-        }}
-      >
-        <Brand />
+      <div className="relative h-44 flex-none overflow-hidden px-4 pt-6 text-paper lg:hidden">
+        <div className="absolute inset-0">
+          <Photo id={PHOTOS.terrace} className="object-[45%_40%]" eager />
+        </div>
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-night/70 to-night/25"
+        />
+        <div data-theme="dark" className="relative">
+          <Brand />
+        </div>
       </div>
 
       {/* Desktop brand panel */}
       <div
-        className={`hidden flex-col justify-between bg-panel p-16 text-paper lg:flex ${
+        className={`relative hidden overflow-hidden bg-night text-paper lg:block ${
           panelSide === 'right' ? 'lg:order-2' : ''
         }`}
       >
-        <Brand />
-        <div className="max-w-md">
-          <p className="text-4xl font-bold leading-tight tracking-tight">{headline}</p>
-          <p className="mt-5 leading-relaxed text-gold">{description}</p>
+        <div className="absolute inset-0">
+          <Photo id={PHOTOS.terrace} sizes="100vh" className="object-[45%_50%]" />
         </div>
-        <p className="text-sm text-gold">© {new Date().getFullYear()} Mini Fintech</p>
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-night via-night/45 to-night/10"
+        />
+        <div className="relative flex h-full flex-col p-12">
+          <div data-theme="dark">
+            <Brand />
+          </div>
+          <div className="mt-auto max-w-md">
+            <p className="font-display text-[clamp(38px,3.6vw,56px)] leading-[1.08] tracking-[-0.02em]">
+              {headline}
+            </p>
+            <p className="mt-5 leading-relaxed">{description}</p>
+          </div>
+          <p className="mt-10 text-sm text-paper/80">© {new Date().getFullYear()} Mini Fintech</p>
+        </div>
       </div>
 
       <main className="-mt-6 flex flex-1 justify-center rounded-t-3xl bg-bg px-4 py-8 lg:mt-0 lg:items-center lg:rounded-none">
-        <div className="w-full max-w-sm">{children}</div>
+        <div className="w-full max-w-sm">
+          {children}
+          <LegalLinks className="mt-6 text-muted" />
+        </div>
       </main>
 
       <ThemeToggle
