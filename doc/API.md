@@ -724,16 +724,11 @@ try {
 
 ## 📈 Rate Limiting
 
-Em produção, a API tem rate limiting:
-- **100 requests por minuto** por IP
-- Retorna `429 Too Many Requests` se exceder
+Em janelas de 15 minutos, com resposta `429 Too Many Requests` ao exceder:
+- **Login**: 10 tentativas erradas por e-mail e 20 por IP. Logins corretos não contam.
+- **Exclusão de conta**: 5 tentativas por usuário.
 
-**Headers de resposta:**
-```
-X-RateLimit-Limit: 100
-X-RateLimit-Remaining: 87
-X-RateLimit-Reset: 1705320000
-```
+Os contadores ficam na memória da API e zeram quando ela reinicia.
 
 ---
 

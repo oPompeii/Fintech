@@ -34,7 +34,8 @@ export default function PrivacyPage() {
           <li>
             <strong>Registros técnicos do servidor</strong> (horário, endereço acessado e erros),
             para manter o serviço funcionando e seguro. Os provedores de hospedagem também podem
-            registrar seu endereço IP.
+            registrar seu endereço IP. Para bloquear tentativas repetidas de login, a API guarda IP
+            e e-mail na memória por até 15 minutos.
           </li>
         </ul>
         <p>
