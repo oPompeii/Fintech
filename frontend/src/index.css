@@ -115,6 +115,11 @@
     @apply h-12 w-full rounded-lg border border-field bg-surface px-4 text-ink;
   }
 
+  /* Edge draws its own eye, which would sit next to ours */
+  .input::-ms-reveal {
+    display: none;
+  }
+
   .label {
     @apply block text-sm font-semibold text-ink;
   }

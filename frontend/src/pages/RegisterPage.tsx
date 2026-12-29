@@ -27,7 +27,6 @@ export default function RegisterPage() {
   const [confirmation, setConfirmation] = useState('');
   const termsRef = useRef<HTMLInputElement>(null);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -62,8 +61,6 @@ export default function RegisterPage() {
     }
   };
 
-  const passwordType = showPassword ? 'text' : 'password';
-
   return (
     <AuthLayout
       panelSide="right"
@@ -87,7 +84,7 @@ export default function RegisterPage() {
         <TextField
           ref={passwordRef}
           label="Senha"
-          type={passwordType}
+          type="password"
           autoComplete="new-password"
           placeholder="Mínimo de 6 caracteres"
           value={password}
@@ -97,21 +94,13 @@ export default function RegisterPage() {
         <TextField
           ref={confirmationRef}
           label="Confirmar senha"
-          type={passwordType}
+          type="password"
           autoComplete="new-password"
           placeholder="Repita a senha"
           value={confirmation}
           onChange={(e) => setConfirmation(e.target.value)}
           error={errors.confirmation}
         />
-
-        <button
-          type="button"
-          className="link-button self-start text-[15px]"
-          onClick={() => setShowPassword(!showPassword)}
-        >
-          {showPassword ? 'Ocultar senha' : 'Mostrar senha'}
-        </button>
 
         <div className="flex flex-col gap-2">
           <div className="flex items-start gap-3 text-sm leading-relaxed">

@@ -14,7 +14,6 @@ export default function LoginPage() {
   const passwordRef = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<{ email?: string | null; password?: string | null }>({});
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(
     accountDeleted ? { text: 'Sua conta e seus dados foram excluídos.', isError: false } : null
@@ -65,7 +64,7 @@ export default function LoginPage() {
         <TextField
           ref={passwordRef}
           label="Senha"
-          type={showPassword ? 'text' : 'password'}
+          type="password"
           autoComplete="current-password"
           placeholder="Mínimo de 6 caracteres"
           value={password}
@@ -73,27 +72,18 @@ export default function LoginPage() {
           error={errors.password}
         />
 
-        <div className="flex justify-between gap-4 text-[15px]">
-          <button
-            type="button"
-            className="link-button"
-            onClick={() => setShowPassword(!showPassword)}
-          >
-            {showPassword ? 'Ocultar senha' : 'Mostrar senha'}
-          </button>
-          <button
-            type="button"
-            className="link-button"
-            onClick={() =>
-              setMessage({
-                text: 'A recuperação de senha ainda não está disponível.',
-                isError: false,
-              })
-            }
-          >
-            Esqueci minha senha
-          </button>
-        </div>
+        <button
+          type="button"
+          className="link-button self-end text-[15px]"
+          onClick={() =>
+            setMessage({
+              text: 'A recuperação de senha ainda não está disponível.',
+              isError: false,
+            })
+          }
+        >
+          Esqueci minha senha
+        </button>
 
         <div role="alert" className={`text-sm ${message?.isError ? 'text-expense' : 'text-muted'}`}>
           {message?.text}
